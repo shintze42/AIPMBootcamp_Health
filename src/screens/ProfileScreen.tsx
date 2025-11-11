@@ -9,9 +9,10 @@ import {
   TextInput,
   Modal,
 } from 'react-native';
-import { getProfile, saveProfile, clearAllData } from '../services/storage';
+import { getProfile, saveProfile } from '../services/storage';
 import { UserProfile } from '../types';
 import { calculateBMR, calculateTDEE } from '../utils/calculations';
+import { supabase } from '../services/supabase';
 
 export default function ProfileScreen({ navigation }: any) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -28,19 +29,18 @@ export default function ProfileScreen({ navigation }: any) {
     setProfile(loadedProfile);
   };
 
-  const handleResetApp = () => {
+  const handleLogout = () => {
     Alert.alert(
-      'Reset App',
-      'This will delete all your data including workouts, goals, and profile. Are you sure?',
+      'Logout',
+      'Are you sure you want to logout?',
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Reset',
+          text: 'Logout',
           style: 'destructive',
           onPress: async () => {
-            await clearAllData();
-            // This would normally navigate back to onboarding
-            Alert.alert('App Reset', 'Restart the app to begin again.');
+            await supabase.auth.signOut();
+            // Navigation handled automatically by auth state change in App.tsx
           },
         },
       ]
@@ -183,8 +183,8 @@ export default function ProfileScreen({ navigation }: any) {
         )}
       </View>
 
-      <TouchableOpacity style={styles.resetButton} onPress={handleResetApp}>
-        <Text style={styles.resetButtonText}>Reset App</Text>
+      <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+        <Text style={styles.logoutButtonText}>Logout</Text>
       </TouchableOpacity>
 
       <Modal visible={editModalVisible} animationType="slide" transparent>
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     paddingBottom: 12,
     textTransform: 'capitalize',
   },
-  resetButton: {
+  logoutButton: {
     backgroundColor: '#FF3B30',
     marginHorizontal: 16,
     marginTop: 32,
@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
   },
-  resetButtonText: {
+  logoutButtonText: {
     color: '#fff',
     fontSize: 16,
     fontWeight: '600',
